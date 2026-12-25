@@ -1,35 +1,60 @@
-# Interactive Internship Workflow Suite
+# MIS Internship Guide
 
-Full-stack **React & JavaScript** web application featuring an interactive decision wizard, a holiday-adjusted business-day calculation engine, and structured documentation workflows.
+**Live site: [lintern.isik.workers.dev](https://lintern.isik.workers.dev)** (Turkish and English, light and dark)
 
----
+A website that takes Management Information Systems students at Işık University through their mandatory internship: which documents they need, when to send them, how to count the working days, and what happens after they press "send".
 
-## Architecture Overview
+I built it as a student assistant for the department.
 
-```mermaid
-flowchart LR
-    A[Interactive Decision Wizard] --> B[Eligibility & Track Router]
-    B --> C[Holiday-Adjusted Business-Day Engine]
-    C --> D[Tuesday Batch Cutoff Scheduler]
-    D --> E[Interactive A4 Form Guide & Checklist]
+![Home page of the MIS Internship Guide](docs/home.jpg)
+
+## Why it exists
+
+The same questions reached the department by email again and again: How early do I apply? Do Saturdays count? Which form is the current one? Applications came back for small mistakes such as a missing signature or an end date that ignored a public holiday. The guide answers those questions before the first email is written.
+
+## What it does
+
+| Part | What the student gets |
+|---|---|
+| **Personal wizard** | Seven questions about the program, citizenship, company and dates, then a checklist that fits that exact situation |
+| **Working-day calculator** | End date, start date or day count for 20 or 40 days, with public and religious holidays, half days and custom weekdays; exports to calendar (`.ics`) |
+| **Process map** | 17 steps across five parties: student, company, department, faculty and internship office |
+| **Forms and report guide** | How to fill in each form and write the internship report, with a completed sample |
+| **Question library** | 32 example cases with search and filters |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/calculator.jpg" alt="Working-day calculator with the calculated deadlines"></td>
+    <td width="50%"><img src="docs/wizard.jpg" alt="First question of the personal wizard"></td>
+  </tr>
+  <tr>
+    <td align="center">Working-day calculator</td>
+    <td align="center">Personal wizard</td>
+  </tr>
+</table>
+
+## Built with
+
+React, TypeScript, Vite, Tailwind CSS and Framer Motion, hosted on Cloudflare Workers. There is no backend: a student's answers stay in their own browser. I used AI-assisted development tools while building it.
+
+## What is in this repository
+
+The website's source belongs to the department's project and is not published here. This repository describes the project and holds a small standalone version of its trickiest part, the date logic:
+
+- [`src/businessDayEngine.js`](src/businessDayEngine.js) counts working days, finds the end date of an internship and the next Tuesday batch
+- [`test/businessDayEngine.test.js`](test/businessDayEngine.test.js) covers holidays, custom weekdays and bad input
+
+```js
+import { calculateEndDate, nextTuesdayBatchCutoff } from './src/businessDayEngine.js';
+
+calculateEndDate('2027-07-05', 20, ['2027-07-15']); // '2027-08-02'
+nextTuesdayBatchCutoff('2027-07-07');               // '2027-07-13'
 ```
 
-## Core Modules
+Run the tests with `npm test` (Node.js 20 or newer, no dependencies).
 
-### 1. Interactive Decision Wizard
-- Guides applicants step-by-step through eligibility rules, required document tracks, and submission paths without manual policy lookup.
-- Validates prerequisite conditions dynamically based on academic period, track type, and organization category.
+## What I learned
 
-### 2. Holiday-Adjusted Business-Day Calculation Engine (`src/businessDayEngine.js`)
-- Computes net working days between start and end dates while excluding weekends (Saturday/Sunday) and configurable official public holidays.
-- Enforces **Tuesday batch submission cutoffs** so approval lead times align deterministically with weekly administrative review cycles.
-
-### 3. Interactive A4 Form Guide Architecture
-- Mirrors print-ready **A4 document layout** directly in the browser with field-by-field inline annotations, validation prompts, and signature/stamp placement guides.
-- Reduces form rejection errors by pairing live input checks with visual section previews.
-
----
-
-## Tech Stack
-- **Frontend:** React, Modern JavaScript (ES6+), CSS Grid / Print A4 Layout
-- **Logic:** Deterministic Date & Holiday Calendar Engine, State-Driven Decision Tree
+- **Dates are harder than they look.** Counting in local time can move a day when the clocks change, so every calculation runs in UTC.
+- **Rules need one home.** Contacts, holidays and deadlines each live in a single data file, so an update does not mean searching through components.
+- **Write for the person who is worried.** Students open the guide when something has gone wrong, so urgent cases have shortcuts at the top of the question library.

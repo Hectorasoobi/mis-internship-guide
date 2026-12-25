@@ -1,0 +1,11 @@
+{
+  "name": "mis-internship-guide-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone version of the working-day logic used in the MIS Internship Guide",
+  "type": "module",
+  "main": "src/businessDayEngine.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}
